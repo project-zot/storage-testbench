@@ -362,11 +362,17 @@ class Database:
             for obj in objects:
                 generation = obj.metadata.generation
                 name = obj.metadata.name
+                live_generation = self.__get_live_generation(bucket_name, name, context)
+
+                # Skip deleted objects (live_generation is None) unless explicitly looking for soft_deleted
+                if not soft_deleted and live_generation is None:
+                    continue
+
+                # Skip non-live versions unless explicitly requesting versions or soft_deleted
                 if (
                     not soft_deleted
                     and not versions
-                    and generation
-                    != self.__get_live_generation(bucket_name, name, context)
+                    and generation != live_generation
                 ):
                     continue
                 if name.find(prefix) != 0:

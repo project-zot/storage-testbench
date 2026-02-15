@@ -47,6 +47,29 @@ def index():
     return "OK"
 
 
+@root.route("/token", methods=["POST"])
+def oauth2_token():
+    """
+    OAuth2 token endpoint for emulator mode.
+    Returns a dummy token to allow the distribution registry GCS driver
+    to work with storage-testbench without requiring a real OAuth2 server.
+    This makes storage-testbench behave like fake-gcs-server.
+
+    Accepts any OAuth2 grant type (client_credentials, refresh_token, etc.)
+    and returns a dummy token that will be accepted by storage-testbench.
+    """
+    # Accept any OAuth2 request and return a dummy token
+    # This allows the distribution registry GCS driver to authenticate
+    # without requiring a real OAuth2 server
+    response = {
+        "access_token": "dummy-token-for-emulator",
+        "token_type": "Bearer",
+        "expires_in": 3600,
+    }
+    # Set proper content type for OAuth2 token response
+    return flask.jsonify(response), 200, {"Content-Type": "application/json"}
+
+
 @root.route("/raise_error")
 def raise_error():
     etype = flask.request.args.get("etype")
